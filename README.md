@@ -9,6 +9,12 @@ A Next.js fitness workspace for user-scoped InBody reports and Gemini-powered gu
 3. Add `GEMINI_API_KEY` to `.env.local` (optionally set `GEMINI_MODEL`).
 4. Run `npm run dev` and visit http://localhost:3000.
 
+## Deploying to Vercel
+
+Import this repository as a Next.js project. The default build command (`npm run build`) and install settings are sufficient. In Vercel project settings, add `MONGODB_URI`, `SESSION_SECRET` (at least 32 random characters), and `GEMINI_API_KEY`; optionally set `GEMINI_MODEL`. Configure variables separately for each environment and redeploy after changing them. Keep the values private; do not commit `.env` files. Use a separate database for previews where possible.
+
+Atlas must allow connections from the deployment's network. Standard Vercel egress addresses are dynamic, so check MongoDB's current Vercel integration guidance and use appropriately restricted database credentials. Report uploads are limited to 4 MiB to fit Vercel's standard function request and response limits. The AI route requests a 120-second function duration; ensure your Vercel plan and function configuration support it.
+
 ## Data and endpoints
 
 MongoDB collections: `users` (credentials and profile), `reports` (owner, private file data, confirmed measurements and analysis), `plans` (owner, type and previously saved content), and `workoutsessions` (owner and exercise logs). Each has timestamps; report and plan queries are scoped to the authenticated user.
