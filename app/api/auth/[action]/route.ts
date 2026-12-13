@@ -1,0 +1,7 @@
+import { NextResponse } from 'next/server';
+import { z } from 'zod';
+import bcrypt from 'bcryptjs';
+import { db } from '@/lib/db';
+import { User } from '@/lib/models';
+import { clearSession, createSession } from '@/lib/auth';
+export async function POST(req:Request,{params}:{params:Promise<{action:string}>}) {try {const {action}=await params;if(action==='logout'){await clearSession();return NextResponse.json({ok:true});} const body=z.object({email:z.string().email().max(254),password:z.string().min(8).max(72),name:z.string().trim().min(1).max(100).optional()}).parse(await req.json());await db();const email=body.email.toLowerCase(); if(action==='register'){if(!body.name)return NextResponse.json({error:'Name is required'}, {status:400});if(await User.exists({email}))return NextResponse.json({error:'An account with this email already exists'}, {status:409});const user=await User.create({name:body.name,email,passwordHash:await bcrypt.hash(body.password,12)});await createSession(String(user._id));return NextResponse.json({ok:true});} if(action==='login'){const user=await User.findOne({email});if(!user || !(await bcrypt.compare(body.password,user.passwordHash)))return NextResponse.json({error:'Invalid email or password'}, {status:401});await createSession(String(user._id));return NextResponse.json({ok:true});}return NextResponse.json({error:'Not found'},{status:404});}catch(e){console.error(e);return NextResponse.json({error:'Unable to complete request. Check your details and server configuration.'},{status:400});}}

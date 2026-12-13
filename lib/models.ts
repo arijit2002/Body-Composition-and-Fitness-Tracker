@@ -1,0 +1,12 @@
+import mongoose, { Schema } from 'mongoose';
+const options = { timestamps: true };
+const userSchema = new Schema({ name: {type:String, required:true, trim:true}, email:{type:String,required:true,unique:true,lowercase:true,trim:true}, passwordHash:{type:String,required:true}, profile:{type:Schema.Types.Mixed,default:{}} }, options);
+const reportSchema = new Schema({ userId:{type:Schema.Types.ObjectId,required:true,index:true,ref:'User'}, filename:{type:String,default:'Manual entry'}, fileData:{type:Buffer,select:false}, mime:{type:String}, measurements:{type:Schema.Types.Mixed,default:{}}, confirmed:{type:Boolean,default:false}, analysis:{type:Schema.Types.Mixed} }, options);
+reportSchema.index({userId:1,createdAt:-1});
+const planSchema = new Schema({userId:{type:Schema.Types.ObjectId,required:true,index:true,ref:'User'}, type:{type:String,enum:['diet','workout','progress'],required:true}, content:{type:Schema.Types.Mixed,required:true}},options);
+planSchema.index({userId:1,type:1,createdAt:-1});
+const sessionSchema = new Schema({userId:{type:Schema.Types.ObjectId,required:true,index:true}, date:{type:Date,default:Date.now}, duration:Number, notes:String, exercises:[{name:String,sets:Number,reps:String,weight:Number,completed:Boolean}]},options);
+export const User = mongoose.models.User || mongoose.model('User',userSchema);
+export const Report = mongoose.models.Report || mongoose.model('Report',reportSchema);
+export const Plan = mongoose.models.Plan || mongoose.model('Plan',planSchema);
+export const WorkoutSession = mongoose.models.WorkoutSession || mongoose.model('WorkoutSession',sessionSchema);
